@@ -103,6 +103,9 @@ weebo_kit_domain::reason_codes! {
         /// tested against it (a newer Stalwart): the operator writes to it
         /// anyway. A condition of the instance.
         UntestedStalwartSchema,
+        /// `spec.dns.serverSelector` matches no `x:DnsServer`, or more than
+        /// one: retried, the server is created outside the operator.
+        DnsServerNotFound,
     }
 }
 
