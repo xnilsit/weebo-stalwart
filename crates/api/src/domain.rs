@@ -70,6 +70,11 @@ pub struct StalwartDomainSpec {
     /// `Manual`, published by hand.
     #[serde(default)]
     pub dns: DomainDns,
+    /// Accepts mail for addresses of the domain without an account and
+    /// relays it (`allowRelaying`), for split delivery: some mailboxes live
+    /// on another server.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub allow_relaying: bool,
     /// Only `Orphan`: the operator's API key may not destroy domains, and a
     /// domain is removed by hand.
     // RFC 0001 Q17 (D18): refused three times — the schema's CEL rule, the
@@ -161,6 +166,7 @@ impl Domain {
                 Dkim::Manual => DkimManagement::Manual,
             },
         )
+        .with_relaying(self.spec.allow_relaying)
     }
 }
 
@@ -176,6 +182,7 @@ mod tests {
         assert_eq!(spec.deletion_policy, DeletionPolicy::Orphan);
         assert!(spec.aliases.is_empty());
         assert_eq!(spec.dns, DomainDns::default());
+        assert!(!spec.allow_relaying);
     }
 
     #[test]

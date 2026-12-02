@@ -150,9 +150,10 @@ impl RemoteDns {
 }
 
 /// The domain the operator wants. `certificateManagement` is always
-/// `Manual`, `allowRelaying` always `false`: set at creation, put back on
-/// drift, not exposed. `dnsManagement` is `Manual` unless
-/// [`DesiredDomain::with_dns`] says otherwise.
+/// `Manual`: set at creation, put back on drift, not exposed.
+/// `dnsManagement` is `Manual` unless [`DesiredDomain::with_dns`] says
+/// otherwise, `allowRelaying` `false` unless [`DesiredDomain::with_relaying`]
+/// does.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DesiredDomain {
     /// Normalized ([`normalize_domain`]).
@@ -166,6 +167,9 @@ pub struct DesiredDomain {
     pub sub_addressing: SubAddressing,
     pub dkim: DkimManagement,
     pub dns: DnsManagement,
+    /// Unknown addresses of the domain are accepted and relayed (split
+    /// delivery).
+    pub allow_relaying: bool,
 }
 
 impl DesiredDomain {
@@ -188,6 +192,7 @@ impl DesiredDomain {
             sub_addressing,
             dkim,
             dns: DnsManagement::Manual,
+            allow_relaying: false,
         }
     }
 
@@ -197,7 +202,12 @@ impl DesiredDomain {
         self
     }
 
-    pub const ALLOW_RELAYING: bool = false;
+    /// The same domain with `allowRelaying` set to `allow`.
+    pub fn with_relaying(mut self, allow: bool) -> Self {
+        self.allow_relaying = allow;
+        self
+    }
+
     pub const CERTIFICATE_MANAGEMENT: &'static str = variant::MANUAL;
 }
 
@@ -246,7 +256,7 @@ pub fn domain_patch(desired: &DesiredDomain, remote: &RemoteDomain) -> (DomainPa
         name: Some(desired.name.clone()),
         aliases: Some(desired.aliases.clone()),
         catch_all: desired.catch_all.clone().map(Some),
-        allow_relaying: Some(DesiredDomain::ALLOW_RELAYING),
+        allow_relaying: Some(desired.allow_relaying),
         sub_addressing: Some(desired.sub_addressing),
         dkim: Some(desired.dkim),
         dns: Some(desired.dns.clone()),
@@ -391,6 +401,19 @@ mod tests {
         assert_eq!(records.len(), DNS_RECORDS.len());
         assert!(!records["caa"]);
         assert!(records["mx"]);
+    }
+
+    #[test]
+    fn allow_relaying_follows_the_desired_state() {
+        let desired = desired().with_relaying(true);
+        let (patch, drift) = domain_patch(&desired, &stored());
+        assert_eq!(drift.fields(), ["allowRelaying"]);
+        assert_eq!(patch.allow_relaying, Some(true));
+        let remote = RemoteDomain {
+            allow_relaying: true,
+            ..stored()
+        };
+        assert!(domain_patch(&desired, &remote).1.is_empty());
     }
 
     #[test]
