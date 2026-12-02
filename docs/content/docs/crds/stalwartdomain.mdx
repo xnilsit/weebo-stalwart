@@ -36,6 +36,7 @@ spec:
 | Field | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `aliases` | `string[]` | no |  | Other domain names delivering to the same mailboxes, compared as a set.<br /><br />Constraints: `maxItems: 64` |
+| `allowRelaying` | `boolean` | no |  | Accepts mail for addresses of the domain without an account and relays it (`allowRelaying`), for split delivery: some mailboxes live on another server. |
 | `catchAll` | `string` | no |  | Local-part receiving mail sent to an unknown address of the domain (`<catchAll>@<name>`). Unset: no opinion, the catch-all is left as it is. |
 | `deletionPolicy` | `string` | no | `"Orphan"` | Only `Orphan`: the operator's API key may not destroy domains, and a domain is removed by hand.<br /><br />Values: `"Delete"`, `"Orphan"` |
 | `dkim` | `string` | no | `"Automatic"` | `Automatic`: Stalwart generates the domain's DKIM keys (Ed25519 and RSA, its default parameters) and signs with them; their DNS records are published by hand, or by Stalwart with `dns.management: Automatic`. `Manual`: keys are managed outside the operator.<br /><br />Values: `"Automatic"`, `"Manual"` |

@@ -358,7 +358,7 @@ fn stored(desired: &DesiredDomain) -> RemoteDomain {
         name: desired.name.clone(),
         aliases: desired.aliases.clone(),
         catch_all: desired.catch_all.clone(),
-        allow_relaying: DesiredDomain::ALLOW_RELAYING,
+        allow_relaying: desired.allow_relaying,
         sub_addressing: desired.sub_addressing.as_str().into(),
         dkim: desired.dkim.as_str().into(),
         dns: stored_dns(&desired.dns),

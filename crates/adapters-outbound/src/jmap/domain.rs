@@ -55,7 +55,7 @@ pub fn create(desired: &DesiredDomain) -> Value {
     if let Some(catch_all) = &desired.catch_all {
         object.insert("catchAllAddress".into(), catch_all.clone().into());
     }
-    object.insert("allowRelaying".into(), DesiredDomain::ALLOW_RELAYING.into());
+    object.insert("allowRelaying".into(), desired.allow_relaying.into());
     object.insert(
         "subAddressing".into(),
         variant(desired.sub_addressing.as_str()),

@@ -49,6 +49,12 @@ spec:
                   type: string
                 maxItems: 64
                 type: array
+              allowRelaying:
+                description: |-
+                  Accepts mail for addresses of the domain without an account and
+                  relays it (`allowRelaying`), for split delivery: some mailboxes live
+                  on another server.
+                type: boolean
               catchAll:
                 description: |-
                   Local-part receiving mail sent to an unknown address of the domain

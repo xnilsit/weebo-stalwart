@@ -49,6 +49,7 @@ instance, they wait (`DomainNotReady`) and follow on their own; a
 | `dns.management` | yes | `Manual` (default): you publish the records. `Automatic`: Stalwart publishes and updates them through an `x:DnsServer` |
 | `dns.serverSelector` | the server's id | Required with `Automatic`. Fields of the `x:DnsServer` to use, e.g. `{"@type": Route53, hostedZoneId: Z…}`: exactly one server must match, else `DnsServerNotFound` |
 | `dns.records` | the types it names | Record types set to `false` are not published, every other one is |
+| `allowRelaying` | yes | `false` (default): unknown addresses are refused. `true`: they are accepted and relayed, for split delivery where some mailboxes live on another server |
 
 The operator never creates an `x:DnsServer`: create it with its
 credentials first (the WebUI, or a bootstrap plan), then select it.

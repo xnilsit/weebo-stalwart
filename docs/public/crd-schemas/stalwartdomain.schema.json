@@ -15,6 +15,10 @@
       "maxItems": 64,
       "type": "array"
     },
+    "allowRelaying": {
+      "description": "Accepts mail for addresses of the domain without an account and\nrelays it (`allowRelaying`), for split delivery: some mailboxes live\non another server.",
+      "type": "boolean"
+    },
     "catchAll": {
       "description": "Local-part receiving mail sent to an unknown address of the domain\n(`<catchAll>@<name>`). Unset: no opinion, the catch-all is left as\nit is.",
       "nullable": true,
